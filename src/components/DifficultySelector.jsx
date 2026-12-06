@@ -4,7 +4,7 @@ const DifficultySelector = () => {
             <button className = "difficulty-button easy">
                 Easy
             </button>
-            <button className = "diffculty-button medium">
+            <button className = "difficulty-button medium">
                 Medium
             </button>
             <button className="difficulty-button hard">
