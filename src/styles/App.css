@@ -64,14 +64,6 @@
     5px 5px 0 #0b2038;
 
   text-transform: uppercase;
-  text-shadow:
-    -3px -3px 0 #173456,
-    3px -3px 0 #173456,
-    -3px 3px 0 #173456,
-    3px 3px 0 #173456,
-    7px 9px 0 rgba(8, 29, 52, 0.72);
-
-  animation: title-pop 820ms 120ms cubic-bezier(.2, 1.35, .4, 1) both;
 }
 
 .game-title span {
