@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import DifficultySelector from "./DifficultySelector";
 import BestScores from "./BestScores";
 
 function Home() {
   const homeRef = useRef(null);
+  const [playSelected, setPlaySelected] = useState(false);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -73,6 +74,8 @@ function Home() {
   }, []);
 
   const animatePlay = () => {
+    setPlaySelected(true);
+
     gsap.timeline()
       .to(".play-button", { scale: 0.86, duration: 0.09, ease: "power2.in" })
       .to(".play-button", { scale: 1.08, duration: 0.16, ease: "back.out(3)" })
@@ -89,7 +92,11 @@ function Home() {
             Game
           </h1>
 
-          <button className="play-button" type="button" onClick={animatePlay}>
+          <button
+            className={`play-button ${playSelected ? "is-selected" : ""}`}
+            type="button"
+            onClick={animatePlay}
+          >
             ▶ Play
           </button>
 

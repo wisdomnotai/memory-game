@@ -1,17 +1,27 @@
-const DifficultySelector = () => {
-    return(
-        <div className="difficulty-selector">
-            <button className = "difficulty-button easy">
-                Easy
-            </button>
-            <button className = "difficulty-button medium">
-                Medium
-            </button>
-            <button className="difficulty-button hard">
-                Hard
-            </button>
+import { useState } from "react";
 
-        </div>
-    );
+const DifficultySelector = () => {
+  const [selectedDifficulty, setSelectedDifficulty] = useState("Easy");
+
+  const difficulties = ["Easy", "Medium", "Hard"];
+
+  return (
+    <div className="difficulty-selector" role="group" aria-label="Choose difficulty">
+      {difficulties.map((difficulty) => (
+        <button
+          key={difficulty}
+          type="button"
+          className={`difficulty-button ${difficulty.toLowerCase()}${
+            selectedDifficulty === difficulty ? " is-selected" : ""
+          }`}
+          aria-pressed={selectedDifficulty === difficulty}
+          onClick={() => setSelectedDifficulty(difficulty)}
+        >
+          {difficulty}
+        </button>
+      ))}
+    </div>
+  );
 };
+
 export default DifficultySelector;
