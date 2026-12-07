@@ -655,6 +655,47 @@ button {
   }
 }
 
+@media (max-height: 350px) and (orientation: landscape) {
+  .menu {
+    gap: 5px;
+  }
+
+  .game-title {
+    font-size: clamp(1.2rem, 6dvh, 1.8rem);
+    line-height: 0.88;
+  }
+
+  .play-button {
+    min-height: 44px;
+  }
+
+  .difficulty-button {
+    min-height: 44px;
+  }
+
+  .best-scores {
+    padding: 4px 8px;
+  }
+
+  .best-scores h2 {
+    margin-bottom: 2px;
+    font-size: 0.78rem;
+  }
+
+  .score-item {
+    gap: 0;
+    padding: 3px;
+  }
+
+  .score-item strong {
+    font-size: 0.95rem;
+  }
+
+  .score-item small {
+    font-size: 0.55rem;
+  }
+}
+
 
 /* ==========================================
    12. DESKTOP AND LARGE TABLET
