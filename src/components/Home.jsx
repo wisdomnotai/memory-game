@@ -51,14 +51,6 @@ function Home() {
         ease: "sine.inOut",
       });
 
-      gsap.to(".home::before", {
-        opacity: 0.72,
-        duration: 2.4,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
-
       gsap.from(".score-item", {
         opacity: 0,
         scale: 0.8,
@@ -95,9 +87,11 @@ function Home() {
           <button
             className={`play-button ${playSelected ? "is-selected" : ""}`}
             type="button"
+            aria-label="Play Pokemon Memory Game"
             onClick={animatePlay}
           >
-            ▶ Play
+            <span aria-hidden="true">▶</span>
+            <span>Play</span>
           </button>
 
           <DifficultySelector />
