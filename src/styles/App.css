@@ -1,8 +1,4 @@
 
-/* ==========================================
-   1. GLOBAL RESET
-========================================== */
-
 *,
 *::before,
 *::after {
@@ -33,214 +29,131 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ==========================================
-   2. HOME PAGE
-========================================== */
-
 .home {
   position: relative;
   isolation: isolate;
-
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
-
   display: grid;
   place-items: center;
-
   padding:
     max(12px, env(safe-area-inset-top))
     max(12px, env(safe-area-inset-right))
     max(12px, env(safe-area-inset-bottom))
     max(12px, env(safe-area-inset-left));
-
   background: #082d66;
-
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
 }
-
-/* Background image */
 
 .home::after {
   content: "";
-
   position: absolute;
   inset: 0;
-
   z-index: -1;
   pointer-events: none;
-
   background-image:
-    linear-gradient(
-      rgba(9, 28, 55, 0.38),
-      rgba(9, 28, 55, 0.58)
-    ),
+    linear-gradient(rgba(9, 28, 55, 0.38), rgba(9, 28, 55, 0.58)),
     url("../images/pokemon-horizontal.jpg");
-
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
-/* Decorative lighting */
-
 .home::before {
   content: "";
-
   position: absolute;
   inset: 0;
-
   z-index: 0;
   pointer-events: none;
-
   background:
-    radial-gradient(
-      circle at 50% 15%,
-      rgba(255, 203, 5, 0.14),
-      transparent 24%
-    ),
-    radial-gradient(
-      circle at 15% 82%,
-      rgba(76, 158, 255, 0.20),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 88% 78%,
-      rgba(255, 203, 5, 0.12),
-      transparent 26%
-    );
+    radial-gradient(circle at 50% 15%, rgba(255, 203, 5, 0.14), transparent 24%),
+    radial-gradient(circle at 15% 82%, rgba(76, 158, 255, 0.20), transparent 30%),
+    radial-gradient(circle at 88% 78%, rgba(255, 203, 5, 0.12), transparent 26%);
 }
-
-/* ==========================================
-   3. GAME SCREEN
-========================================== */
 
 .game-screen {
   position: relative;
   z-index: 1;
-
   width: 100%;
   min-width: 0;
-  min-height: 100vh;
-  min-height: 100svh;
-
+  min-height: calc(100vh - 24px);
+  min-height: calc(100svh - 24px);
   display: grid;
   place-items: center;
 }
 
-/* ==========================================
-   4. MAIN MENU
-========================================== */
-
 .menu {
   width: min(92vw, 480px);
   max-width: 100%;
-
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
   gap: clamp(10px, 2vh, 18px);
-
   margin: auto;
   padding-block: 12px;
-
   text-align: center;
 }
-
-/* ==========================================
-   5. GAME TITLE
-========================================== */
 
 .game-title {
   display: flex;
   flex-direction: column;
   align-items: center;
-
   width: 100%;
   margin: 0;
-
   color: #f3f4f6;
-
   font-family: var(--pokemon-title), sans-serif;
   font-size: clamp(2rem, 8.5vmin, 5.5rem);
-
   font-weight: normal;
   line-height: 0.92;
   letter-spacing: 2px;
-
   text-transform: uppercase;
-
   text-shadow:
     -3px -3px 0 #173456,
     3px -3px 0 #173456,
     -3px 3px 0 #173456,
     3px 3px 0 #173456,
     7px 9px 0 rgba(8, 29, 52, 0.72);
+  transform: translateY(-10px);
 }
 
 .game-title span {
   color: #ffcb05;
-
   -webkit-text-stroke: 2px #173456;
   paint-order: stroke fill;
-
-  filter: drop-shadow(
-    0 5px 0 rgba(8, 29, 52, 0.38)
-  );
-
+  filter: drop-shadow(0 5px 0 rgba(8, 29, 52, 0.38));
   text-shadow:
     3px 3px 0 #173456,
     5px 5px 0 #0b2038;
 }
 
-/* ==========================================
-   6. PLAY BUTTON
-========================================== */
-
 .play-button {
   position: relative;
   z-index: 2;
-
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-
   flex: 0 0 auto;
-
   width: clamp(140px, 40vw, 190px);
   min-height: 52px;
-
   padding: 10px 20px;
   margin: 0;
-
   border: 2px solid rgba(169, 204, 232, 0.95);
   border-radius: 999px;
-
   background: var(--accent-bg);
   color: var(--action-text);
-
   font-family: var(--sans);
   font-size: 1.1rem;
   font-weight: 800;
-
   cursor: pointer;
-
   visibility: visible;
   opacity: 1;
-
   overflow: hidden;
   isolation: isolate;
-
-  box-shadow:
-    inset 0 -4px rgba(23, 52, 86, 0.12);
-
-  text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.65);
-
+  box-shadow: inset 0 -4px rgba(23, 52, 86, 0.12);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
@@ -250,27 +163,20 @@ button {
 
 .play-button::after {
   content: "";
-
   position: absolute;
   left: 50%;
   top: 50%;
-
   width: 12px;
   height: 12px;
-
   border-radius: 50%;
-
   background: rgba(255, 203, 5, 0.65);
-
   transform: translate(-50%, -50%) scale(0);
-
   opacity: 0;
   z-index: -1;
 }
 
 .play-button:active {
   transform: translateY(1px) scale(0.96);
-
   box-shadow:
     0 2px 5px rgba(17, 53, 86, 0.22),
     inset 0 3px 5px rgba(23, 52, 86, 0.18);
@@ -280,52 +186,33 @@ button {
   animation: button-pulse 280ms ease-out;
 }
 
-/* ==========================================
-   7. DIFFICULTY SELECTOR
-========================================== */
-
 .difficulty-selector {
   width: 100%;
   display: grid;
-
   grid-template-columns: repeat(3, minmax(0, 1fr));
-
   gap: clamp(6px, 1.5vw, 12px);
 }
 
 .difficulty-button {
   position: relative;
-
   width: 100%;
   min-width: 0;
   min-height: 46px;
-
   padding: 10px 8px;
-
   border: 2px solid rgba(169, 204, 232, 0.95);
   border-radius: 999px;
-
   background: var(--accent-bg);
   color: var(--action-text);
-
   font-family: var(--sans);
   font-size: clamp(0.65rem, 1.8vmin, 0.9rem);
-
   font-weight: 800;
   line-height: 1.4;
-
   overflow-wrap: anywhere;
   cursor: pointer;
-
   overflow: hidden;
   isolation: isolate;
-
-  box-shadow:
-    inset 0 -3px rgba(23, 52, 86, 0.12);
-
-  text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.65);
-
+  box-shadow: inset 0 -3px rgba(23, 52, 86, 0.12);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
@@ -335,32 +222,23 @@ button {
 
 .difficulty-button::after {
   content: "";
-
   position: absolute;
   left: 50%;
   top: 50%;
-
   width: 12px;
   height: 12px;
-
   border-radius: 50%;
-
   background: rgba(255, 203, 5, 0.65);
-
   transform: translate(-50%, -50%) scale(0);
-
   opacity: 0;
   z-index: -1;
 }
-
-/* Selected buttons */
 
 .play-button.is-selected,
 .difficulty-button.is-selected {
   background: #ffcb05;
   border-color: #173456;
   color: #173456;
-
   box-shadow:
     0 7px 16px rgba(8, 29, 52, 0.28),
     inset 0 -5px rgba(23, 52, 86, 0.18),
@@ -373,33 +251,23 @@ button {
   border-color: #173456;
 }
 
-/* ==========================================
-   8. BEST SCORES PANEL
-========================================== */
-
 .best-scores {
   width: 100%;
-
   padding:
     clamp(10px, 2.5vh, 24px)
     clamp(8px, 2vw, 20px);
-
   margin: 0;
-
+  margin-top: 8px;
   border: 2px solid var(--accent-border);
   border-radius: 20px;
-
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, 0.94),
     rgba(221, 240, 255, 0.88)
   );
-
   color: var(--action-text);
-
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-
   box-shadow:
     0 12px 30px rgba(8, 29, 52, 0.22),
     inset 0 0 0 1px rgba(255, 255, 255, 0.55);
@@ -407,44 +275,29 @@ button {
 
 .best-scores h2 {
   margin: 0 0 clamp(8px, 1.8vh, 22px);
-
   font-family: var(--sans);
   font-size: clamp(0.9rem, 2.2vmin, 1.2rem);
-
   font-weight: 800;
   letter-spacing: 1px;
 }
 
-/* ==========================================
-   9. SCORE ITEMS
-========================================== */
-
 .scores-container {
   display: grid;
-
   grid-template-columns: repeat(3, minmax(0, 1fr));
-
   gap: clamp(5px, 1.5vw, 12px);
-
   width: 100%;
 }
 
 .score-item {
   min-width: 0;
-
   display: flex;
   flex-direction: column;
   align-items: center;
-
   gap: 6px;
-
   padding: clamp(6px, 1.5vh, 12px) 4px;
-
   border: 1px solid var(--accent-border);
   border-radius: 12px;
-
   background: var(--accent-bg);
-
   transition:
     transform 160ms ease,
     background-color 160ms ease;
@@ -467,17 +320,11 @@ button {
   opacity: 0.7;
 }
 
-/* ==========================================
-   10. DESKTOP HOVER EFFECTS
-========================================== */
-
 @media (hover: hover) and (pointer: fine) {
   .play-button:hover {
     background: var(--accent-hover);
     border-color: var(--accent-hover-border);
-
     transform: translateY(-3px);
-
     box-shadow:
       0 8px 18px rgba(17, 53, 86, 0.25),
       inset 0 -4px rgba(23, 52, 86, 0.12);
@@ -495,10 +342,6 @@ button {
   }
 }
 
-/* ==========================================
-   11. MOBILE PORTRAIT
-========================================== */
-
 @media (max-width: 600px) and (orientation: portrait) {
   .home::after {
     background-image:
@@ -507,7 +350,6 @@ button {
         rgba(9, 28, 55, 0.52)
       ),
       url("../images/pokemon1.jpg");
-
     background-position: center 45%;
   }
 
@@ -518,6 +360,7 @@ button {
 
   .game-title {
     font-size: clamp(1.65rem, 9.5vw, 3rem);
+    transform: translateY(-14px);
   }
 
   .play-button {
@@ -534,6 +377,7 @@ button {
   }
 
   .best-scores {
+    margin-top: 12px;
     padding: clamp(8px, 1.8vh, 14px) 10px;
   }
 
@@ -549,10 +393,6 @@ button {
     padding: clamp(5px, 1.2vh, 9px) 3px;
   }
 }
-
-/* ==========================================
-   12. LANDSCAPE PHONES
-========================================== */
 
 @media (max-width: 900px) and (orientation: landscape) {
   .home {
@@ -579,6 +419,7 @@ button {
 
   .game-title {
     font-size: clamp(1.35rem, 7dvh, 2.4rem);
+    transform: translateY(-6px);
   }
 
   .play-button {
@@ -592,6 +433,7 @@ button {
   }
 
   .best-scores {
+    margin-top: 8px;
     padding: 6px 8px;
   }
 
@@ -613,10 +455,6 @@ button {
   }
 }
 
-/* ==========================================
-   13. SHORT SCREENS
-========================================== */
-
 @media (max-height: 650px) {
   .menu {
     gap: 7px;
@@ -632,6 +470,7 @@ button {
   }
 
   .best-scores {
+    margin-top: 8px;
     padding: 7px 8px;
   }
 
@@ -649,10 +488,6 @@ button {
   }
 }
 
-/* ==========================================
-   14. VERY SHORT LANDSCAPE SCREENS
-========================================== */
-
 @media (max-height: 350px) and (orientation: landscape) {
   .menu {
     gap: 5px;
@@ -669,6 +504,7 @@ button {
   }
 
   .best-scores {
+    margin-top: 5px;
     padding: 4px 8px;
   }
 
@@ -691,10 +527,6 @@ button {
   }
 }
 
-/* ==========================================
-   15. REDUCED MOTION
-========================================== */
-
 @media (prefers-reduced-motion: reduce) {
   .menu,
   .game-title,
@@ -709,10 +541,6 @@ button {
     transition: none;
   }
 }
-
-/* ==========================================
-   16. BUTTON ANIMATION
-========================================== */
 
 @keyframes button-pulse {
   0% {
