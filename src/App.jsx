@@ -20,7 +20,6 @@ function App() {
       onPlay={() => setGameStarted(true)}
       selectedDifficulty={selectedDifficulty}
       onDifficultyChange={setSelectedDifficulty}
-      gameAudio={gameAudio}
     />
   );
 }

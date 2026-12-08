@@ -209,10 +209,7 @@ function Game({ onBack, difficulty, gameAudio }) {
 
         </div>
 
-        <div className="audio-controls" aria-label="Audio controls">
-          <button type="button" onClick={gameAudio.toggleMusic} aria-label={gameAudio.musicEnabled ? "Mute music" : "Enable music"} title={gameAudio.musicEnabled ? "Mute music" : "Enable music"}>
-            <span aria-hidden="true">{gameAudio.musicEnabled ? "🎵" : "🔇"}</span>
-          </button>
+        <div className="audio-controls" aria-label="Sound controls">
           <button type="button" onClick={gameAudio.toggleSfx} aria-label={gameAudio.sfxEnabled ? "Mute sound effects" : "Enable sound effects"} title={gameAudio.sfxEnabled ? "Mute sound effects" : "Enable sound effects"}>
             <span aria-hidden="true">{gameAudio.sfxEnabled ? "🔊" : "🔈"}</span>
           </button>
