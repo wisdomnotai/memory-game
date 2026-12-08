@@ -9,6 +9,24 @@ const difficultyCounts = {
   Hard: 100,
 };
 
+const BEST_SCORES_KEY = "pokemon-memory-best-scores";
+
+function getSavedBestScores() {
+  try {
+    const savedScores = JSON.parse(
+      localStorage.getItem(BEST_SCORES_KEY)
+    );
+
+    return {
+      Easy: savedScores?.Easy || 0,
+      Medium: savedScores?.Medium || 0,
+      Hard: savedScores?.Hard || 0,
+    };
+  } catch {
+    return { Easy: 0, Medium: 0, Hard: 0 };
+  }
+}
+
 function getRandomPokemon(pokemon, count = 3) {
   const shuffled = [...pokemon];
 
@@ -29,6 +47,9 @@ function Game({ onBack, difficulty }) {
   const [displayedPokemon, setDisplayedPokemon] = useState([]);
   const [clickedPokemon, setClickedPokemon] = useState([]);
   const [score, setScore] = useState(0);
+  const [bestScore, setBestScore] = useState(
+    () => getSavedBestScores()[difficulty]
+  );
   const [gameStatus, setGameStatus] = useState("playing");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -95,6 +116,22 @@ function Game({ onBack, difficulty }) {
     setClickedPokemon(updatedClickedPokemon);
     setScore(updatedScore);
 
+    if (updatedScore > bestScore) {
+      setBestScore(updatedScore);
+
+      const savedScores = getSavedBestScores();
+
+      const updatedBestScores = {
+        ...savedScores,
+        [difficulty]: updatedScore,
+      };
+
+      localStorage.setItem(
+        BEST_SCORES_KEY,
+        JSON.stringify(updatedBestScores)
+      );
+    }
+
     if (updatedScore === pokemonCount) {
       setGameStatus("won");
       return;
@@ -125,6 +162,11 @@ function Game({ onBack, difficulty }) {
           <div className="score-item">
             <span>YOUR SCORE</span>
             <strong>{score}</strong>
+          </div>
+
+          <div className="score-item">
+            <span>BEST SCORE</span>
+            <strong>{bestScore}</strong>
           </div>
 
           <div className="score-item">
@@ -166,6 +208,8 @@ function Game({ onBack, difficulty }) {
           <p>
             Final Score: {score}/{pokemonCount}
           </p>
+
+          <p>Best Score: {bestScore}</p>
 
           <button type="button" onClick={restartGame}>
             Play Again
