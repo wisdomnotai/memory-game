@@ -1,20 +1,111 @@
 
+import { useEffect, useState } from "react";
+import "./Game.css";
+
+const difficultyCounts = {
+  Easy: 30,
+  Medium: 70,
+  Hard: 100,
+};
+
 function Game({ onBack, difficulty }) {
+  const [pokemon, setPokemon] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const pokemonCount = difficultyCounts[difficulty];
+
+  useEffect(() => {
+    const fetchPokemon = async () => {
+      try {
+        setIsLoading(true);
+        setError("");
+
+        const response = await fetch(
+          `https://pokeapi.co/api/v2/pokemon?limit=${pokemonCount}`
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to load Pokémon. Please try again.");
+        }
+
+        const data = await response.json();
+
+        const pokemonData = data.results.map((item) => {
+          const id = Number(
+            item.url.split("/").filter(Boolean).pop()
+          );
+
+          return {
+            id,
+            name: item.name,
+            image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`,
+          };
+        });
+
+        setPokemon(pokemonData);
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchPokemon();
+  }, [pokemonCount]);
+
   return (
     <main className="game-page">
       <header className="game-header">
-        <button type="button" onClick={onBack}>
-          ← Back
+        <button
+          className="menu-button"
+          type="button"
+          onClick={onBack}
+        >
+          Menu
         </button>
 
-        <h1>Pokémon Memory Game</h1>
+        <div className="scoreboard">
+          <div className="score-item">
+            <span>YOUR SCORE</span>
+            <strong>0</strong>
+          </div>
+
+          <div className="score-item">
+            <span>CHARACTERS LEFT</span>
+            <strong>0/{pokemonCount}</strong>
+          </div>
+        </div>
       </header>
 
-      <section className="game-content">
-        <h2>Game Arena</h2>
-        <p>Difficulty: {difficulty}</p>
-        <p>Your Pokémon cards will appear here.</p>
-      </section>
+      {isLoading ? (
+        <section className="loading-screen">
+          <div className="pokeball-loader">
+            <div className="pokeball-center"></div>
+          </div>
+
+          <p>Searching for Pokémon...</p>
+        </section>
+      ) : error ? (
+        <section className="error-screen">
+          <h2>Something went wrong!</h2>
+          <p>{error}</p>
+          <button onClick={onBack}>Return to Menu</button>
+        </section>
+      ) : (
+        <section className="pokemon-grid">
+          {pokemon.slice(0, 3).map((item) => (
+            <article className="pokemon-card" key={item.id}>
+              <img
+                src={item.image}
+                alt={item.name}
+              />
+
+              <h3>{item.name}</h3>
+            </article>
+          ))}
+        </section>
+      )}
     </main>
   );
 }
