@@ -133,29 +133,6 @@ function Game({ onBack, difficulty, gameAudio }) {
   }, []);
 
   useEffect(() => {
-    if (isLoading || !gameRef.current) return;
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) return;
-
-    const cards = gameRef.current.querySelectorAll(".pokemon-card");
-    gsap.fromTo(cards, {
-      opacity: 0,
-      y: 24,
-      scale: 0.86,
-      rotateY: -8,
-    }, {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      rotateY: 0,
-      duration: 0.55,
-      stagger: 0.10,
-      ease: "back.out(1.55)",
-    });
-  }, [isLoading, displayedPokemon]);
-
-  useEffect(() => {
     if (!gameRef.current || isLoading) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -170,26 +147,13 @@ function Game({ onBack, difficulty, gameAudio }) {
   }, [gameStatus, isLoading]);
 
   // Handle Pokémon selection
-  const handlePokemonClick = (selectedPokemon, event) => {
+  const handlePokemonClick = (selectedPokemon) => {
     if (gameStatus !== "playing") return;
 
-    const selectedCard = event?.currentTarget;
     const alreadyClicked = clickedPokemon.includes(selectedPokemon.id);
 
     if (alreadyClicked) {
       playGameOver();
-
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.to(selectedCard, {
-          x: 8,
-          duration: 0.07,
-          yoyo: true,
-          repeat: 5,
-          ease: "power1.inOut",
-          onComplete: () => gsap.set(selectedCard, { x: 0 }),
-        });
-      }
-
       setGameStatus("gameOver");
       return;
     }
@@ -197,11 +161,6 @@ function Game({ onBack, difficulty, gameAudio }) {
     playSelect();
 
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      gsap.timeline()
-        .to(selectedCard, { scale: 0.88, y: 8, duration: 0.12, ease: "power2.in" })
-        .to(selectedCard, { scale: 1.08, y: -10, duration: 0.22, ease: "back.out(2.5)" })
-        .to(selectedCard, { scale: 1, y: 0, duration: 0.18, ease: "power2.out" });
-
       gsap.fromTo(scoreboardRef.current,
         { scale: 1 },
         { scale: 1.035, duration: 0.16, yoyo: true, repeat: 1, ease: "back.out(2)" }
@@ -244,12 +203,25 @@ function Game({ onBack, difficulty, gameAudio }) {
     setDisplayedPokemon(getRandomPokemon(pokemon));
   };
 
-  // Restart game
+  // Restart game through the same polished loading state
   const restartGame = () => {
-    setScore(0);
-    setClickedPokemon([]);
-    setGameStatus("playing");
-    setDisplayedPokemon(getRandomPokemon(pokemon));
+    setIsLoading(true);
+
+    window.setTimeout(() => {
+      setScore(0);
+      setClickedPokemon([]);
+      setGameStatus("playing");
+      setDisplayedPokemon(getRandomPokemon(pokemon));
+      setIsLoading(false);
+    }, 1250);
+  };
+
+  const returnToMenu = () => {
+    setIsLoading(true);
+
+    window.setTimeout(() => {
+      onBack();
+    }, 1250);
   };
 
   return (
@@ -313,30 +285,36 @@ function Game({ onBack, difficulty, gameAudio }) {
           <h2>Something went wrong!</h2>
           <p>{error}</p>
 
-          <button type="button" onClick={onBack}>
+          <button type="button" onClick={returnToMenu}>
             Return to Menu
           </button>
         </section>
 
       ) : gameStatus !== "playing" ? (
 
-        <section className="game-result">
+        <section className="game-result" role="dialog" aria-labelledby="game-result-title">
 
-          <h2>
+          <span className="result-icon" aria-hidden="true">
+            {gameStatus === "won" ? "★" : "!"}
+          </span>
+
+          <h2 id="game-result-title">
             {gameStatus === "won" ? "You Win!" : "Game Over!"}
           </h2>
 
-          <p>
-            {gameStatus === "won"
-              ? "You caught every Pokémon!"
-              : "You selected a Pokémon you had already caught!"}
-          </p>
+          <div className="result-summary">
+            <p>
+              {gameStatus === "won"
+                ? "You caught every Pokémon!"
+                : "You selected a Pokémon you had already caught!"}
+            </p>
 
-          <p>
-            Final Score: {score}/{pokemonCount}
-          </p>
+            <p>
+              Final Score: {score}/{pokemonCount}
+            </p>
 
-          <p>Best Score: {bestScore}</p>
+            <p>Best Score: {bestScore}</p>
+          </div>
 
           <button type="button" onClick={restartGame}>
             Play Again
@@ -344,9 +322,7 @@ function Game({ onBack, difficulty, gameAudio }) {
 
           <button
             type="button"
-            onClick={() => {
-              onBack();
-            }}
+            onClick={returnToMenu}
           >
             Return to Menu
           </button>
@@ -361,7 +337,7 @@ function Game({ onBack, difficulty, gameAudio }) {
             <PokemonCard
               key={item.id}
               pokemon={item}
-              onClick={(event) => handlePokemonClick(item, event)}
+              onClick={() => handlePokemonClick(item)}
             />
           ))}
 
