@@ -36,19 +36,13 @@ function BestScores() {
     <section className="best-scores">
       <h2>BEST SCORES</h2>
 
-      <div className="score-item">
-        <span>Easy</span>
-        <strong>{scores.Easy}</strong>
-      </div>
-
-      <div className="score-item">
-        <span>Medium</span>
-        <strong>{scores.Medium}</strong>
-      </div>
-
-      <div className="score-item">
-        <span>Hard</span>
-        <strong>{scores.Hard}</strong>
+      <div className="best-score-list">
+        {Object.entries(scores).map(([difficulty, score]) => (
+          <div className="score-item" key={difficulty}>
+            <span>{difficulty}</span>
+            <strong>{score}</strong>
+          </div>
+        ))}
       </div>
     </section>
   );

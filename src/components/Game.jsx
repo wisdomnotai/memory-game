@@ -58,6 +58,8 @@ function Game({ onBack, difficulty }) {
 
   useEffect(() => {
     const fetchPokemon = async () => {
+      const loadingStartedAt = Date.now();
+
       try {
         setIsLoading(true);
         setError("");
@@ -89,6 +91,13 @@ function Game({ onBack, difficulty }) {
       } catch (error) {
         setError(error.message);
       } finally {
+        const elapsedTime = Date.now() - loadingStartedAt;
+        const remainingTime = Math.max(0, 1250 - elapsedTime);
+
+        await new Promise((resolve) =>
+          setTimeout(resolve, remainingTime)
+        );
+
         setIsLoading(false);
       }
     };

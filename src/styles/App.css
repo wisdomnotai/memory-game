@@ -553,3 +553,34 @@ button {
     opacity: 0;
   }
 }
+
+.best-score-list {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: 100%;
+}
+
+.best-score-list .score-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  background: var(--accent-bg);
+}
+
+@media (max-width: 480px) {
+  .best-score-list {
+    gap: 5px;
+  }
+
+  .best-score-list .score-item {
+    padding: 12px 4px;
+  }
+}
