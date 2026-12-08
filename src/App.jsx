@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import Home from "./components/Home";
+import Game from "./components/Game";
 import "./styles/App.css";
 
 function App() {
@@ -9,7 +10,7 @@ function App() {
   return (
     <>
       {gameStarted ? (
-        <h1>Game Screen Coming Soon!</h1>
+        <Game onBack={() => setGameStarted(false)} />
       ) : (
         <Home onPlay={() => setGameStarted(true)} />
       )}
