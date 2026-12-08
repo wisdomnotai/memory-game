@@ -1,10 +1,9 @@
-
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import DifficultySelector from "./DifficultySelector";
 import BestScores from "./BestScores";
 
-function Home({ onPlay, selectedDifficulty, onDifficultyChange }) {
+function Home({ onPlay, selectedDifficulty, onDifficultyChange, gameAudio }) {
   const homeRef = useRef(null);
   const [playSelected, setPlaySelected] = useState(false);
 
@@ -126,6 +125,16 @@ function Home({ onPlay, selectedDifficulty, onDifficultyChange }) {
 
   return (
     <main className="home" ref={homeRef}>
+      <button
+        className="music-toggle"
+        type="button"
+        onClick={gameAudio.toggleMusic}
+        aria-label={gameAudio.musicEnabled ? "Mute background music" : "Enable background music"}
+        title={gameAudio.musicEnabled ? "Mute music" : "Enable music"}
+      >
+        <span aria-hidden="true">{gameAudio.musicEnabled ? "🎵" : "🔇"}</span>
+      </button>
+
       <div className="game-screen" aria-label="Pokemon Memory game menu">
         <section className="menu">
           <h1 className="game-title">

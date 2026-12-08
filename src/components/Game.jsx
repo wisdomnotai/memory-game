@@ -1,8 +1,6 @@
-
 import { useEffect, useState } from "react";
 import "../styles/Game.css";
 import PokemonCard from "./PokemonCards";
-import useGameAudio from "../hooks/useGameAudio";
 
 const difficultyCounts = {
   Easy: 30,
@@ -43,7 +41,7 @@ function getRandomPokemon(pokemon, count = 3) {
   return shuffled.slice(0, count);
 }
 
-function Game({ onBack, difficulty }) {
+function Game({ onBack, difficulty, gameAudio }) {
   const [pokemon, setPokemon] = useState([]);
   const [displayedPokemon, setDisplayedPokemon] = useState([]);
   const [clickedPokemon, setClickedPokemon] = useState([]);
@@ -57,20 +55,14 @@ function Game({ onBack, difficulty }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const pokemonCount = difficultyCounts[difficulty];
+
   const {
-    startMusic,
-    stopMusic,
     playSelect,
     playSuccess,
     playGameOver,
     playVictory,
-    musicEnabled,
-    sfxEnabled,
-    toggleMusic,
-    toggleSfx,
-  } = useGameAudio();
-
-  const pokemonCount = difficultyCounts[difficulty];
+  } = gameAudio;
 
   // Fetch Pokémon
   useEffect(() => {
@@ -122,33 +114,6 @@ function Game({ onBack, difficulty }) {
     fetchPokemon();
   }, [pokemonCount]);
 
-  // Start music after the player interacts with the page
-  useEffect(() => {
-    const handleFirstInteraction = () => {
-      if (musicEnabled) {
-        startMusic();
-      }
-    };
-
-    window.addEventListener("pointerdown", handleFirstInteraction, {
-      once: true,
-    });
-
-    window.addEventListener("keydown", handleFirstInteraction, {
-      once: true,
-    });
-
-    return () => {
-      window.removeEventListener("pointerdown", handleFirstInteraction);
-      window.removeEventListener("keydown", handleFirstInteraction);
-    };
-  }, [startMusic, musicEnabled]);
-
-  // Stop music when the game component unmounts
-  useEffect(() => {
-    return () => stopMusic();
-  }, [stopMusic]);
-
   // Handle Pokémon selection
   const handlePokemonClick = (selectedPokemon) => {
     if (gameStatus !== "playing") return;
@@ -157,7 +122,6 @@ function Game({ onBack, difficulty }) {
 
     if (alreadyClicked) {
       playGameOver();
-      stopMusic();
       setGameStatus("gameOver");
       return;
     }
@@ -192,7 +156,6 @@ function Game({ onBack, difficulty }) {
 
     if (updatedScore === pokemonCount) {
       playVictory();
-      stopMusic();
       setGameStatus("won");
       return;
     }
@@ -207,10 +170,6 @@ function Game({ onBack, difficulty }) {
     setClickedPokemon([]);
     setGameStatus("playing");
     setDisplayedPokemon(getRandomPokemon(pokemon));
-
-    if (musicEnabled) {
-      startMusic();
-    }
   };
 
   return (
@@ -221,15 +180,15 @@ function Game({ onBack, difficulty }) {
         <button
           className="menu-button"
           type="button"
-          onClick={() => {
-            stopMusic();
-            onBack();
-          }}
+          onClick={onBack}
+          aria-label="Return to menu"
+          title="Return to menu"
         >
-          Menu
+          <span aria-hidden="true">←</span>
+          <span>Menu</span>
         </button>
 
-        <div className="scoreboard">
+        <div className="scoreboard" aria-label="Game score">
 
           <div className="score-item">
             <span>YOUR SCORE</span>
@@ -250,24 +209,13 @@ function Game({ onBack, difficulty }) {
 
         </div>
 
-        <div className="audio-controls">
-
-          <button
-            type="button"
-            onClick={toggleMusic}
-            aria-label={musicEnabled ? "Mute music" : "Enable music"}
-          >
-            {musicEnabled ? "🎵 Music ON" : "🔇 Music OFF"}
+        <div className="audio-controls" aria-label="Audio controls">
+          <button type="button" onClick={gameAudio.toggleMusic} aria-label={gameAudio.musicEnabled ? "Mute music" : "Enable music"} title={gameAudio.musicEnabled ? "Mute music" : "Enable music"}>
+            <span aria-hidden="true">{gameAudio.musicEnabled ? "🎵" : "🔇"}</span>
           </button>
-
-          <button
-            type="button"
-            onClick={toggleSfx}
-            aria-label={sfxEnabled ? "Mute sound effects" : "Enable sound effects"}
-          >
-            {sfxEnabled ? "🔊 SFX ON" : "🔈 SFX OFF"}
+          <button type="button" onClick={gameAudio.toggleSfx} aria-label={gameAudio.sfxEnabled ? "Mute sound effects" : "Enable sound effects"} title={gameAudio.sfxEnabled ? "Mute sound effects" : "Enable sound effects"}>
+            <span aria-hidden="true">{gameAudio.sfxEnabled ? "🔊" : "🔈"}</span>
           </button>
-
         </div>
 
       </header>
@@ -320,7 +268,6 @@ function Game({ onBack, difficulty }) {
           <button
             type="button"
             onClick={() => {
-              stopMusic();
               onBack();
             }}
           >
@@ -343,6 +290,14 @@ function Game({ onBack, difficulty }) {
 
         </section>
 
+      )}
+
+      {!isLoading && !error && gameStatus === "playing" && (
+        <section className="game-instructions" aria-label="How to play">
+          <span className="instruction-icon" aria-hidden="true">◎</span>
+          <p><strong>How to play:</strong> Select each Pokémon once. Choose a new Pokémon every turn.</p>
+          <span className="difficulty-badge">{difficulty}</span>
+        </section>
       )}
 
     </main>

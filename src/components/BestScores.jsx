@@ -1,36 +1,22 @@
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const BEST_SCORES_KEY = "pokemon-memory-best-scores";
 
+function getSavedScores() {
+  try {
+    const savedScores = JSON.parse(localStorage.getItem(BEST_SCORES_KEY));
+    return {
+      Easy: savedScores?.Easy || 0,
+      Medium: savedScores?.Medium || 0,
+      Hard: savedScores?.Hard || 0,
+    };
+  } catch {
+    return { Easy: 0, Medium: 0, Hard: 0 };
+  }
+}
+
 function BestScores() {
-  const [scores, setScores] = useState({
-    Easy: 0,
-    Medium: 0,
-    Hard: 0,
-  });
-
-  useEffect(() => {
-    try {
-      const savedScores = JSON.parse(
-        localStorage.getItem(BEST_SCORES_KEY)
-      );
-
-      if (savedScores) {
-        setScores({
-          Easy: savedScores.Easy || 0,
-          Medium: savedScores.Medium || 0,
-          Hard: savedScores.Hard || 0,
-        });
-      }
-    } catch {
-      setScores({
-        Easy: 0,
-        Medium: 0,
-        Hard: 0,
-      });
-    }
-  }, []);
+  const [scores] = useState(getSavedScores);
 
   return (
     <section className="best-scores">

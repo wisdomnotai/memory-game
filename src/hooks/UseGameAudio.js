@@ -1,132 +1,114 @@
-
 import { useCallback, useEffect, useRef, useState } from "react";
+import backgroundMusicUrl from "../assets/audio/background.mp3";
+
+const MUSIC_PREFERENCE_KEY = "pokemon-memory-music-enabled";
+
+function getSavedMusicPreference() {
+  try {
+    const saved = localStorage.getItem(MUSIC_PREFERENCE_KEY);
+    return saved === null ? true : saved === "true";
+  } catch {
+    return true;
+  }
+}
 
 function useGameAudio() {
   const audioContext = useRef(null);
-  const musicTimer = useRef(null);
-  const musicNote = useRef(0);
-
-  const [musicEnabled, setMusicEnabled] = useState(true);
+  const musicAudio = useRef(null);
+  const [musicEnabled, setMusicEnabled] = useState(getSavedMusicPreference);
   const [sfxEnabled, setSfxEnabled] = useState(true);
 
   const getAudioContext = useCallback(() => {
     if (!audioContext.current) {
-      const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext;
-
-      audioContext.current = new AudioContextClass();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) audioContext.current = new AudioContextClass();
     }
-
-    if (audioContext.current.state === "suspended") {
-      audioContext.current.resume();
-    }
-
+    if (audioContext.current?.state === "suspended") audioContext.current.resume();
     return audioContext.current;
   }, []);
 
-  const playTone = useCallback(
-    (frequency, duration = 0.12, type = "square", volume = 0.08) => {
-      if (!sfxEnabled) return;
+  const playTone = useCallback((frequency, duration = 0.12, type = "square", volume = 0.08) => {
+    if (!sfxEnabled) return;
+    const context = getAudioContext();
+    if (!context) return;
 
-      const context = getAudioContext();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-
-      oscillator.type = type;
-      oscillator.frequency.setValueAtTime(
-        frequency,
-        context.currentTime
-      );
-
-      gain.gain.setValueAtTime(volume, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        context.currentTime + duration
-      );
-
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-
-      oscillator.start();
-      oscillator.stop(context.currentTime + duration);
-    },
-    [getAudioContext, sfxEnabled]
-  );
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+    gain.gain.setValueAtTime(volume, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + duration);
+  }, [getAudioContext, sfxEnabled]);
 
   const startMusic = useCallback(() => {
-    if (!musicEnabled || musicTimer.current) return;
+    if (!musicEnabled) return;
 
-    const context = getAudioContext();
+    if (!musicAudio.current) {
+      const audio = new Audio(backgroundMusicUrl);
+      audio.loop = true;
+      audio.preload = "auto";
+      audio.volume = 0.45;
+      musicAudio.current = audio;
+    }
 
-    // Original retro-style melody
-    const melody = [
-      523, 659, 784, 659,
-      587, 698, 880, 698,
-      523, 659, 784, 988,
-      880, 784, 659, 523,
-    ];
-
-    const playNextNote = () => {
-      if (!musicEnabled) return;
-
-      const frequency = melody[musicNote.current];
-
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-
-      oscillator.type = "square";
-      oscillator.frequency.value = frequency;
-
-      gain.gain.setValueAtTime(0.025, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        context.currentTime + 0.16
-      );
-
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.16);
-
-      musicNote.current =
-        (musicNote.current + 1) % melody.length;
-    };
-
-    playNextNote();
-
-    musicTimer.current = setInterval(playNextNote, 220);
-  }, [getAudioContext, musicEnabled]);
+    if (musicAudio.current.paused) {
+      const playPromise = musicAudio.current.play();
+      if (playPromise !== undefined) playPromise.catch(() => {});
+    }
+  }, [musicEnabled]);
 
   const stopMusic = useCallback(() => {
-    if (musicTimer.current) {
-      clearInterval(musicTimer.current);
-      musicTimer.current = null;
+    if (musicAudio.current && !musicAudio.current.paused) {
+      musicAudio.current.pause();
+      musicAudio.current.currentTime = 0;
     }
   }, []);
 
-  const toggleMusic = () => {
-    setMusicEnabled((previous) => !previous);
-  };
-
-  const toggleSfx = () => {
-    setSfxEnabled((previous) => !previous);
-  };
+  const toggleMusic = useCallback(() => {
+    setMusicEnabled((previous) => {
+      const next = !previous;
+      try {
+        localStorage.setItem(MUSIC_PREFERENCE_KEY, String(next));
+      } catch {
+        // Storage may be unavailable in restricted browser contexts.
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     if (!musicEnabled) {
       stopMusic();
+      return;
     }
 
-    return () => stopMusic();
-  }, [musicEnabled, stopMusic]);
+    startMusic();
+    const handleFirstInteraction = () => startMusic();
+    window.addEventListener("pointerdown", handleFirstInteraction, { once: true });
+    window.addEventListener("keydown", handleFirstInteraction, { once: true });
 
-  useEffect(() => {
     return () => {
-      stopMusic();
-      audioContext.current?.close();
+      window.removeEventListener("pointerdown", handleFirstInteraction);
+      window.removeEventListener("keydown", handleFirstInteraction);
     };
-  }, [stopMusic]);
+  }, [musicEnabled, startMusic, stopMusic]);
+
+  useEffect(() => () => {
+    if (musicAudio.current) {
+      musicAudio.current.pause();
+      musicAudio.current.src = "";
+      musicAudio.current.load();
+      musicAudio.current = null;
+    }
+    if (audioContext.current) {
+      audioContext.current.close();
+      audioContext.current = null;
+    }
+  }, []);
 
   return {
     startMusic,
@@ -135,17 +117,17 @@ function useGameAudio() {
     playSuccess: () => playTone(784, 0.15),
     playGameOver: () => {
       playTone(300, 0.2);
-      setTimeout(() => playTone(220, 0.3), 180);
+      window.setTimeout(() => playTone(220, 0.3), 180);
     },
     playVictory: () => {
       playTone(523, 0.15);
-      setTimeout(() => playTone(659, 0.15), 150);
-      setTimeout(() => playTone(784, 0.3), 300);
+      window.setTimeout(() => playTone(659, 0.15), 150);
+      window.setTimeout(() => playTone(784, 0.3), 300);
     },
     musicEnabled,
     sfxEnabled,
     toggleMusic,
-    toggleSfx,
+    toggleSfx: useCallback(() => setSfxEnabled((previous) => !previous), []),
   };
 }
 
