@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import "../styles/Game.css";
+import PokemonCard from "./PokemonCards";
 
 const difficultyCounts = {
   Easy: 30,
@@ -90,19 +91,19 @@ function Game({ onBack, difficulty }) {
         <section className="error-screen">
           <h2>Something went wrong!</h2>
           <p>{error}</p>
-          <button onClick={onBack}>Return to Menu</button>
+
+          <button type="button" onClick={onBack}>
+            Return to Menu
+          </button>
         </section>
       ) : (
         <section className="pokemon-grid">
           {pokemon.slice(0, 3).map((item) => (
-            <article className="pokemon-card" key={item.id}>
-              <img
-                src={item.image}
-                alt={item.name}
-              />
-
-              <h3>{item.name}</h3>
-            </article>
+            <PokemonCard
+              key={item.id}
+              pokemon={item}
+              onClick={() => console.log(`${item.name} selected`)}
+            />
           ))}
         </section>
       )}
