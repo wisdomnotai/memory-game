@@ -287,3 +287,31 @@
     animation: none;
   }
 }
+
+.audio-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.audio-controls button {
+  border: 2px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--action-text);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-family: var(--pokemon-text), sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.audio-controls button:hover {
+  transform: translateY(-2px);
+}
+
+.audio-controls button:active {
+  transform: scale(0.96);
+}
