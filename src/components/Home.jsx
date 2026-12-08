@@ -4,7 +4,7 @@ import gsap from "gsap";
 import DifficultySelector from "./DifficultySelector";
 import BestScores from "./BestScores";
 
-function Home() {
+function Home({ onPlay }) {
   const homeRef = useRef(null);
   const [playSelected, setPlaySelected] = useState(false);
 
@@ -26,7 +26,6 @@ function Home() {
       const bestScores = home.querySelector(".best-scores");
       const scoreItems = home.querySelectorAll(".score-item");
 
-      // Set initial animation states explicitly.
       gsap.set(
         [title, playButton, ...difficultyButtons, bestScores, ...scoreItems],
         { clearProps: "opacity,transform,visibility" }
@@ -106,7 +105,9 @@ function Home() {
 
     gsap.killTweensOf(button);
 
-    gsap.timeline()
+    gsap.timeline({
+      onComplete: onPlay,
+    })
       .to(button, {
         scale: 0.92,
         duration: 0.09,
