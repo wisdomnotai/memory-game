@@ -6,13 +6,21 @@ import "./styles/App.css";
 
 function App() {
   const [gameStarted, setGameStarted] = useState(false);
+  const [selectedDifficulty, setSelectedDifficulty] = useState("Easy");
 
   return (
     <>
       {gameStarted ? (
-        <Game onBack={() => setGameStarted(false)} />
+        <Game
+          onBack={() => setGameStarted(false)}
+          difficulty={selectedDifficulty}
+        />
       ) : (
-        <Home onPlay={() => setGameStarted(true)} />
+        <Home
+          onPlay={() => setGameStarted(true)}
+          selectedDifficulty={selectedDifficulty}
+          onDifficultyChange={setSelectedDifficulty}
+        />
       )}
     </>
   );

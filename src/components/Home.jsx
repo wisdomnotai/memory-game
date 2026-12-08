@@ -4,7 +4,7 @@ import gsap from "gsap";
 import DifficultySelector from "./DifficultySelector";
 import BestScores from "./BestScores";
 
-function Home({ onPlay }) {
+function Home({ onPlay, selectedDifficulty, onDifficultyChange }) {
   const homeRef = useRef(null);
   const [playSelected, setPlaySelected] = useState(false);
 
@@ -144,7 +144,10 @@ function Home({ onPlay }) {
             <span>Play</span>
           </button>
 
-          <DifficultySelector />
+          <DifficultySelector
+            selectedDifficulty={selectedDifficulty}
+            onDifficultyChange={onDifficultyChange}
+          />
 
           <BestScores />
         </section>

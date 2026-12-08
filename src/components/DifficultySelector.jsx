@@ -1,12 +1,13 @@
-import { useState } from "react";
 
-const DifficultySelector = () => {
-  const [selectedDifficulty, setSelectedDifficulty] = useState("Easy");
-
+function DifficultySelector({ selectedDifficulty, onDifficultyChange }) {
   const difficulties = ["Easy", "Medium", "Hard"];
 
   return (
-    <div className="difficulty-selector" role="group" aria-label="Choose difficulty">
+    <div
+      className="difficulty-selector"
+      role="group"
+      aria-label="Choose difficulty"
+    >
       {difficulties.map((difficulty) => (
         <button
           key={difficulty}
@@ -15,13 +16,13 @@ const DifficultySelector = () => {
             selectedDifficulty === difficulty ? " is-selected" : ""
           }`}
           aria-pressed={selectedDifficulty === difficulty}
-          onClick={() => setSelectedDifficulty(difficulty)}
+          onClick={() => onDifficultyChange(difficulty)}
         >
           {difficulty}
         </button>
       ))}
     </div>
   );
-};
+}
 
 export default DifficultySelector;

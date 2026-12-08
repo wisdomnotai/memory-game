@@ -1,5 +1,5 @@
 
-function Game({ onBack }) {
+function Game({ onBack, difficulty }) {
   return (
     <main className="game-page">
       <header className="game-header">
@@ -12,6 +12,7 @@ function Game({ onBack }) {
 
       <section className="game-content">
         <h2>Game Arena</h2>
+        <p>Difficulty: {difficulty}</p>
         <p>Your Pokémon cards will appear here.</p>
       </section>
     </main>
