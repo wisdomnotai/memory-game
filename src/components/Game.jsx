@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import "../styles/Game.css";
 import PokemonCard from "./PokemonCards";
 
@@ -42,15 +43,15 @@ function getRandomPokemon(pokemon, count = 3) {
 }
 
 function Game({ onBack, difficulty, gameAudio }) {
+  const gameRef = useRef(null);
+  const scoreboardRef = useRef(null);
   const [pokemon, setPokemon] = useState([]);
   const [displayedPokemon, setDisplayedPokemon] = useState([]);
   const [clickedPokemon, setClickedPokemon] = useState([]);
   const [score, setScore] = useState(0);
-
   const [bestScore, setBestScore] = useState(
     () => getSavedBestScores()[difficulty]
   );
-
   const [gameStatus, setGameStatus] = useState("playing");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -114,19 +115,98 @@ function Game({ onBack, difficulty, gameAudio }) {
     fetchPokemon();
   }, [pokemonCount]);
 
+  useEffect(() => {
+    if (!gameRef.current) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
+    const context = gsap.context(() => {
+      gsap.timeline({ defaults: { ease: "power3.out" } })
+        .from(".game-page", { opacity: 0, scale: 0.985, duration: 0.42 })
+        .from(".game-header", { y: -18, opacity: 0, duration: 0.48 }, "-=0.18")
+        .from(".scoreboard", { y: -10, scale: 0.94, opacity: 0, duration: 0.42 }, "-=0.28")
+        .from(".game-instructions", { y: 12, opacity: 0, duration: 0.38 }, "-=0.18");
+    }, gameRef);
+
+    return () => context.revert();
+  }, []);
+
+  useEffect(() => {
+    if (isLoading || !gameRef.current) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
+    const cards = gameRef.current.querySelectorAll(".pokemon-card");
+    gsap.fromTo(cards, {
+      opacity: 0,
+      y: 24,
+      scale: 0.86,
+      rotateY: -8,
+    }, {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      rotateY: 0,
+      duration: 0.55,
+      stagger: 0.10,
+      ease: "back.out(1.55)",
+    });
+  }, [isLoading, displayedPokemon]);
+
+  useEffect(() => {
+    if (!gameRef.current || isLoading) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
+    if (gameStatus !== "playing") {
+      gsap.fromTo(".game-result",
+        { opacity: 0, scale: 0.82, y: 24, rotateX: -8 },
+        { opacity: 1, scale: 1, y: 0, rotateX: 0, duration: 0.58, ease: "back.out(1.7)" }
+      );
+    }
+  }, [gameStatus, isLoading]);
+
   // Handle Pokémon selection
-  const handlePokemonClick = (selectedPokemon) => {
+  const handlePokemonClick = (selectedPokemon, event) => {
     if (gameStatus !== "playing") return;
 
+    const selectedCard = event?.currentTarget;
     const alreadyClicked = clickedPokemon.includes(selectedPokemon.id);
 
     if (alreadyClicked) {
       playGameOver();
+
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        gsap.to(selectedCard, {
+          x: 8,
+          duration: 0.07,
+          yoyo: true,
+          repeat: 5,
+          ease: "power1.inOut",
+          onComplete: () => gsap.set(selectedCard, { x: 0 }),
+        });
+      }
+
       setGameStatus("gameOver");
       return;
     }
 
     playSelect();
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.timeline()
+        .to(selectedCard, { scale: 0.88, y: 8, duration: 0.12, ease: "power2.in" })
+        .to(selectedCard, { scale: 1.08, y: -10, duration: 0.22, ease: "back.out(2.5)" })
+        .to(selectedCard, { scale: 1, y: 0, duration: 0.18, ease: "power2.out" });
+
+      gsap.fromTo(scoreboardRef.current,
+        { scale: 1 },
+        { scale: 1.035, duration: 0.16, yoyo: true, repeat: 1, ease: "back.out(2)" }
+      );
+    }
 
     const updatedClickedPokemon = [
       ...clickedPokemon,
@@ -173,7 +253,7 @@ function Game({ onBack, difficulty, gameAudio }) {
   };
 
   return (
-    <main className="game-page">
+    <main className="game-page" ref={gameRef}>
 
       <header className="game-header">
 
@@ -188,7 +268,7 @@ function Game({ onBack, difficulty, gameAudio }) {
           <span>Menu</span>
         </button>
 
-        <div className="scoreboard" aria-label="Game score">
+        <div className="scoreboard" aria-label="Game score" ref={scoreboardRef}>
 
           <div className="score-item">
             <span>YOUR SCORE</span>
@@ -281,7 +361,7 @@ function Game({ onBack, difficulty, gameAudio }) {
             <PokemonCard
               key={item.id}
               pokemon={item}
-              onClick={() => handlePokemonClick(item)}
+              onClick={(event) => handlePokemonClick(item, event)}
             />
           ))}
 
