@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import "./Game.css";
+import "../styles/Game.css";
 
 const difficultyCounts = {
   Easy: 30,

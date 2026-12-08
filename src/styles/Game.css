@@ -1,0 +1,199 @@
+
+.game-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(5, 20, 45, 0.55), rgba(5, 20, 45, 0.75)),
+    linear-gradient(135deg, #164b80, #071a35);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.game-header {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+}
+
+.menu-button {
+  padding: 12px 22px;
+  border: 2px solid #a8e5ff;
+  border-radius: 30px;
+  background: #eaf8ff;
+  color: #173454;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.scoreboard {
+  display: flex;
+  justify-content: center;
+  gap: 45px;
+  padding: 18px 28px;
+  border: 2px solid #00bfff;
+  border-radius: 18px;
+  background: rgba(5, 24, 48, 0.9);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+}
+
+.score-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.score-item span {
+  font-size: 12px;
+  color: #75dfff;
+}
+
+.score-item strong {
+  font-size: 20px;
+}
+
+.pokemon-grid {
+  width: 100%;
+  max-width: 850px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 25px auto;
+}
+
+.pokemon-card {
+  min-height: 280px;
+  padding: 20px;
+  border: 2px solid #007eb9;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #079bce, #064c80);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pokemon-card img {
+  width: 100%;
+  max-width: 190px;
+  height: 190px;
+  object-fit: contain;
+}
+
+.pokemon-card h3 {
+  text-transform: capitalize;
+  font-size: 17px;
+  color: #e4f5ff;
+}
+
+.loading-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: rgba(3, 17, 37, 0.75);
+  z-index: 2;
+}
+
+.loading-screen p {
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+
+.pokeball-loader {
+  width: 68px;
+  height: 68px;
+  border: 5px solid #111;
+  border-radius: 50%;
+  background: linear-gradient(
+    to bottom,
+    #ef4444 0%,
+    #ef4444 46%,
+    #111 46%,
+    #111 54%,
+    white 54%,
+    white 100%
+  );
+  position: relative;
+  animation: pokeball-spin 1.2s linear infinite;
+}
+
+.pokeball-center {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  background: white;
+  border: 5px solid #111;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes pokeball-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error-screen {
+  margin: auto;
+  text-align: center;
+}
+
+.error-screen button {
+  margin-top: 16px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .game-page {
+    padding: 16px;
+  }
+
+  .game-header {
+    align-items: center;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .menu-button {
+    align-self: flex-start;
+  }
+
+  .scoreboard {
+    width: 100%;
+    gap: 30px;
+    padding: 16px;
+  }
+
+  .pokemon-grid {
+    grid-template-columns: 1fr;
+    max-width: 280px;
+    gap: 16px;
+  }
+
+  .pokemon-card {
+    min-height: 220px;
+  }
+
+  .pokemon-card img {
+    height: 150px;
+  }
+}
