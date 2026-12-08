@@ -9,8 +9,27 @@ const difficultyCounts = {
   Hard: 100,
 };
 
+function getRandomPokemon(pokemon, count = 3) {
+  const shuffled = [...pokemon];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+
+    [shuffled[i], shuffled[randomIndex]] = [
+      shuffled[randomIndex],
+      shuffled[i],
+    ];
+  }
+
+  return shuffled.slice(0, count);
+}
+
 function Game({ onBack, difficulty }) {
   const [pokemon, setPokemon] = useState([]);
+  const [displayedPokemon, setDisplayedPokemon] = useState([]);
+  const [clickedPokemon, setClickedPokemon] = useState([]);
+  const [score, setScore] = useState(0);
+  const [gameStatus, setGameStatus] = useState("playing");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -45,6 +64,7 @@ function Game({ onBack, difficulty }) {
         });
 
         setPokemon(pokemonData);
+        setDisplayedPokemon(getRandomPokemon(pokemonData));
       } catch (error) {
         setError(error.message);
       } finally {
@@ -54,6 +74,41 @@ function Game({ onBack, difficulty }) {
 
     fetchPokemon();
   }, [pokemonCount]);
+
+  const handlePokemonClick = (selectedPokemon) => {
+    if (gameStatus !== "playing") return;
+
+    const alreadyClicked = clickedPokemon.includes(selectedPokemon.id);
+
+    if (alreadyClicked) {
+      setGameStatus("gameOver");
+      return;
+    }
+
+    const updatedClickedPokemon = [
+      ...clickedPokemon,
+      selectedPokemon.id,
+    ];
+
+    const updatedScore = score + 1;
+
+    setClickedPokemon(updatedClickedPokemon);
+    setScore(updatedScore);
+
+    if (updatedScore === pokemonCount) {
+      setGameStatus("won");
+      return;
+    }
+
+    setDisplayedPokemon(getRandomPokemon(pokemon));
+  };
+
+  const restartGame = () => {
+    setScore(0);
+    setClickedPokemon([]);
+    setGameStatus("playing");
+    setDisplayedPokemon(getRandomPokemon(pokemon));
+  };
 
   return (
     <main className="game-page">
@@ -69,12 +124,14 @@ function Game({ onBack, difficulty }) {
         <div className="scoreboard">
           <div className="score-item">
             <span>YOUR SCORE</span>
-            <strong>0</strong>
+            <strong>{score}</strong>
           </div>
 
           <div className="score-item">
             <span>CHARACTERS LEFT</span>
-            <strong>0/{pokemonCount}</strong>
+            <strong>
+              {pokemonCount - score}/{pokemonCount}
+            </strong>
           </div>
         </div>
       </header>
@@ -84,13 +141,35 @@ function Game({ onBack, difficulty }) {
           <div className="pokeball-loader">
             <div className="pokeball-center"></div>
           </div>
-
           <p>Searching for Pokémon...</p>
         </section>
       ) : error ? (
         <section className="error-screen">
           <h2>Something went wrong!</h2>
           <p>{error}</p>
+          <button type="button" onClick={onBack}>
+            Return to Menu
+          </button>
+        </section>
+      ) : gameStatus !== "playing" ? (
+        <section className="game-result">
+          <h2>
+            {gameStatus === "won" ? "You Win!" : "Game Over!"}
+          </h2>
+
+          <p>
+            {gameStatus === "won"
+              ? "You caught every Pokémon!"
+              : "You selected a Pokémon you had already caught!"}
+          </p>
+
+          <p>
+            Final Score: {score}/{pokemonCount}
+          </p>
+
+          <button type="button" onClick={restartGame}>
+            Play Again
+          </button>
 
           <button type="button" onClick={onBack}>
             Return to Menu
@@ -98,11 +177,11 @@ function Game({ onBack, difficulty }) {
         </section>
       ) : (
         <section className="pokemon-grid">
-          {pokemon.slice(0, 3).map((item) => (
+          {displayedPokemon.map((item) => (
             <PokemonCard
               key={item.id}
               pokemon={item}
-              onClick={() => console.log(`${item.name} selected`)}
+              onClick={() => handlePokemonClick(item)}
             />
           ))}
         </section>
