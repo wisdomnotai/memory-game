@@ -197,3 +197,93 @@
     height: 150px;
   }
 }
+
+.pokemon-card {
+  appearance: none;
+  width: 100%;
+  font-family: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.pokemon-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  border-color: #8be7ff;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.4);
+}
+
+.pokemon-card:active {
+  transform: scale(0.96);
+}
+
+.pokemon-card:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+
+.game-result {
+  width: min(90%, 480px);
+  margin: auto;
+  padding: 40px 30px;
+  text-align: center;
+  border: 2px solid #00bfff;
+  border-radius: 24px;
+  background: rgba(5, 24, 48, 0.95);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+  animation: result-appear 0.4s ease both;
+}
+
+.game-result h2 {
+  margin-bottom: 16px;
+  color: #75dfff;
+  font-size: clamp(28px, 6vw, 42px);
+}
+
+.game-result p {
+  margin: 12px 0;
+  line-height: 1.6;
+}
+
+.game-result button {
+  margin: 12px 6px 0;
+  padding: 12px 22px;
+  border: 2px solid #75dfff;
+  border-radius: 30px;
+  background: #eaf8ff;
+  color: #173454;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.game-result button:hover {
+  transform: translateY(-3px);
+}
+
+@keyframes result-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pokemon-card,
+  .game-result button {
+    transition: none;
+  }
+
+  .game-result {
+    animation: none;
+  }
+}
