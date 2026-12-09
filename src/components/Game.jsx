@@ -292,7 +292,19 @@ function Game({ onBack, difficulty, gameAudio }) {
 
       ) : gameStatus !== "playing" ? (
 
-        <section className="game-result" role="dialog" aria-labelledby="game-result-title">
+        <section
+          className={`game-result ${gameStatus === "won" ? "win-result" : "game-over-result"}`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="game-result-title"
+        >
+
+          {gameStatus === "won" && (
+            <div className="victory-confetti" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+          )}
 
           <span className="result-icon" aria-hidden="true">
             {gameStatus === "won" ? "★" : "!"}
