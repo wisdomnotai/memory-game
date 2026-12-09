@@ -27,8 +27,10 @@ function getSavedBestScores() {
   }
 }
 
-function getRandomPokemon(pokemon, count = 3) {
-  const shuffled = [...pokemon];
+function getRandomPokemon(pokemon, count = 3, caughtPokemonIds = []) {
+  const caughtIds = new Set(caughtPokemonIds);
+  const availablePokemon = pokemon.filter((item) => !caughtIds.has(item.id));
+  const shuffled = [...availablePokemon];
 
   for (let i = shuffled.length - 1; i > 0; i--) {
     const randomIndex = Math.floor(Math.random() * (i + 1));
@@ -200,7 +202,7 @@ function Game({ onBack, difficulty, gameAudio }) {
     }
 
     playSuccess();
-    setDisplayedPokemon(getRandomPokemon(pokemon));
+    setDisplayedPokemon(getRandomPokemon(pokemon, 3, updatedClickedPokemon));
   };
 
   // Restart game through the same polished loading state
@@ -211,7 +213,7 @@ function Game({ onBack, difficulty, gameAudio }) {
       setScore(0);
       setClickedPokemon([]);
       setGameStatus("playing");
-      setDisplayedPokemon(getRandomPokemon(pokemon));
+      setDisplayedPokemon(getRandomPokemon(pokemon, 3, []));
       setIsLoading(false);
     }, 1250);
   };
