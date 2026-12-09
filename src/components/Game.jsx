@@ -4,9 +4,9 @@ import "../styles/Game.css";
 import PokemonCard from "./PokemonCards";
 
 const difficultyCounts = {
-  Easy: 30,
-  Medium: 70,
-  Hard: 100,
+  Easy: 20,
+  Medium: 50,
+  Hard: 70,
 };
 
 const BEST_SCORES_KEY = "pokemon-memory-best-scores";
@@ -232,7 +232,7 @@ function Game({ onBack, difficulty, gameAudio }) {
         <button
           className="menu-button"
           type="button"
-          onClick={onBack}
+          onClick={returnToMenu}
           aria-label="Return to menu"
           title="Return to menu"
         >
