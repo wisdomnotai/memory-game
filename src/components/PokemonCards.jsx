@@ -1,12 +1,14 @@
-
-function PokemonCard({ pokemon, onClick }) {
+function PokemonCard({ pokemon, onClick, isCatching }) {
   return (
     <button
       className="pokemon-card"
       type="button"
+      data-pokemon-id={pokemon.id}
       onClick={onClick}
-      aria-label={`Select ${pokemon.name}`}
+      disabled={isCatching}
+      aria-label={`Catch ${pokemon.name}`}
     >
+      <span className="card-rank" aria-hidden="true">✦</span>
       <img
         src={pokemon.image}
         alt={pokemon.name}

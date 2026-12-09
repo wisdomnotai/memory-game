@@ -163,6 +163,7 @@
   justify-content: center;
   gap: clamp(12px, 2vw, 24px);
   margin: 12px auto;
+  position: relative;
 }
 
 .pokemon-card {
@@ -184,6 +185,23 @@
   font-family: inherit;
   text-align: center;
   cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.pokemon-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.5) 48%, transparent 66%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.pokemon-card:hover::before {
+  animation: card-shine 850ms ease;
 }
 
 .pokemon-card img {
@@ -303,7 +321,9 @@
 }
 
 .game-result p:nth-of-type(2),
-.game-result p:nth-of-type(3) {
+.game-result p:nth-of-type(3),
+.game-result p:nth-of-type(4),
+.game-result p:nth-of-type(5) {
   max-width: 260px;
   padding: 8px 12px;
   border: 1px solid var(--accent-border);
@@ -416,6 +436,235 @@
   100% { transform: translateY(470px) rotate(540deg); opacity: 0; }
 }
 
+.combat-hud {
+  width: min(100%, 900px);
+  min-height: 58px;
+  margin: 10px auto 0;
+  display: grid;
+  grid-template-columns: 1fr 120px minmax(190px, 280px);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 2px solid rgba(117, 223, 255, 0.65);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(8, 39, 77, 0.92), rgba(16, 67, 112, 0.88));
+  box-shadow: 0 10px 24px rgba(3, 14, 32, 0.34);
+  backdrop-filter: blur(10px);
+}
+
+.battle-stat,
+.combo-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 8px;
+  color: #dff6ff;
+}
+
+.battle-stat span,
+.combo-stat span {
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.battle-stat strong {
+  color: #ffcb05;
+  font-size: clamp(18px, 3vw, 26px);
+}
+
+.combo-stat strong {
+  color: #75dfff;
+  font-size: 22px;
+}
+
+.combo-stat.combo-hot strong {
+  color: #ffcb05;
+  text-shadow: 0 0 14px rgba(255, 203, 5, 0.75);
+  animation: combo-pulse 650ms ease-in-out infinite alternate;
+}
+
+.power-surge-button {
+  min-height: 42px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid rgba(169, 204, 232, 0.6);
+  border-radius: 12px;
+  background: rgba(7, 29, 58, 0.72);
+  color: #b8d3e8;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.power-surge-button:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.power-surge-button > span:first-child,
+.power-surge-button strong {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.power-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.power-track > span {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #75dfff, #ffcb05);
+  box-shadow: 0 0 10px rgba(255, 203, 5, 0.7);
+  transition: width 280ms ease;
+}
+
+.power-surge-button.is-ready {
+  border-color: #ffcb05;
+  color: #173456;
+  background: #ffcb05;
+  box-shadow: 0 0 18px rgba(255, 203, 5, 0.55);
+  animation: ready-glow 750ms ease-in-out infinite alternate;
+}
+
+.power-surge-button.is-active {
+  background: #75dfff;
+  border-color: #fff;
+}
+
+@keyframes combo-pulse {
+  to { transform: scale(1.12); }
+}
+
+@keyframes ready-glow {
+  to { box-shadow: 0 0 28px rgba(255, 203, 5, 0.95); }
+}
+
+.card-rank {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(23, 52, 86, 0.24);
+  border-radius: 50%;
+  background: rgba(255, 203, 5, 0.9);
+  color: #173456;
+  font-size: 12px;
+  box-shadow: 0 5px 12px rgba(23, 52, 86, 0.18);
+}
+
+.pokemon-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.pokemon-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.5) 48%, transparent 66%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.pokemon-card:hover::before {
+  animation: card-shine 850ms ease;
+}
+
+.pokemon-card:disabled {
+  cursor: wait;
+}
+
+.catch-burst {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: 43%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  text-transform: uppercase;
+  text-shadow:
+    -2px -2px 0 #173456,
+    2px -2px 0 #173456,
+    -2px 2px 0 #173456,
+    2px 2px 0 #173456;
+  animation: catch-pop 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.catch-burst span {
+  color: #fff;
+  font-size: clamp(18px, 4vw, 38px);
+  font-weight: 1000;
+  letter-spacing: 0.08em;
+}
+
+.catch-burst strong {
+  color: #ffcb05;
+  font-size: clamp(30px, 6vw, 58px);
+  line-height: 0.95;
+}
+
+.catch-burst.surge-burst span,
+.catch-burst.surge-burst strong {
+  color: #75dfff;
+}
+
+@keyframes card-shine {
+  to { transform: translateX(130%); }
+}
+
+@keyframes catch-pop {
+  0% { opacity: 0; transform: translate(-50%, -35%) scale(0.35) rotate(-8deg); }
+  35% { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(3deg); }
+  100% { opacity: 0; transform: translate(-50%, -95%) scale(0.92) rotate(0); }
+}
+
+.result-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.result-actions button {
+  width: 100%;
+}
+
+.game-result .share-status {
+  max-width: none;
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: #0b66a8;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 460px) {
+  .result-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 650px) {
   .game-page {
     padding: 16px;
@@ -449,6 +698,14 @@
 
   .pokemon-card img {
     height: 150px;
+  }
+
+  .combat-hud {
+    grid-template-columns: 1fr 70px;
+  }
+
+  .power-surge-button {
+    grid-column: 1 / -1;
   }
 }
 
